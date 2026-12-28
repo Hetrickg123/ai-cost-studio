@@ -9,7 +9,7 @@ const FALLBACK_DATA = {
       cta_label: "Sponsor this slot",
       cta_url: "https://github.com/Hetrickg123/ai-cost-studio/issues/new?title=Sponsor+Inquiry"
     },
-    pro_pack_url: "#gumroad-pro-pack-placeholder",
+    pro_pack_url: "https://hetrick.gumroad.com/l/vbdglu",
     affiliate_links: [
       {
         label: "OpenRouter (compare & route models)",
