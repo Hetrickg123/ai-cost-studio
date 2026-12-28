@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Cost Studio — LLM API Cost &amp; ROI Calculator</title>
+  <meta name="description" content="Compare monthly and annual API costs across OpenAI, Anthropic, Google, DeepSeek, Groq, and Together with prompt caching and batch discounts." />
+  <meta property="og:title" content="AI Cost Studio — LLM API Cost &amp; ROI Calculator" />
+  <meta property="og:description" content="Model real LLM workloads with caching and batch API discounts, compare providers side by side, and export Markdown or CSV reports." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "AI Cost Studio",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free LLM API cost and ROI calculator comparing OpenAI, Anthropic, Google, DeepSeek, Groq, and Together with prompt caching and batch discounts."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How are monthly LLM API costs calculated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Monthly cost equals uncached input tokens times the input rate per 1M tokens, plus cached input tokens times the cached rate, plus output tokens times the output rate, multiplied by any supported batch API discount."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much can prompt caching save?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Prompt caching typically cuts repeated input token costs by 50% to 90% on providers like OpenAI, Anthropic, Google, and DeepSeek—ideal for RAG, coding agents, and long system prompts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When should I use batch API pricing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use batch APIs for asynchronous jobs like nightly summarization, classification, enrichment, or evaluations that can wait up to 24 hours, cutting total token spend by up to 50%."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When does self-hosting an open-weight model break even?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Add a custom model with your GPU rental divided by projected monthly millions of tokens. Dedicated GPUs usually only beat budget APIs like GPT-4o mini or Gemini Flash at sustained high utilization."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <span class="badge">Free Developer Utility</span>
+        <h1>AI Cost Studio</h1>
+        <p class="subtitle">Estimate monthly &amp; annual LLM API bills across providers with prompt caching, batch discounts, and instant Markdown/CSV exports.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="exportMdBtn" class="btn btn-primary" type="button">Export Markdown</button>
+        <button id="exportCsvBtn" class="btn btn-secondary" type="button">Export CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel controls-panel" aria-label="Workload settings">
+      <div class="panel-header">
+        <h2>Workload Parameters</h2>
+        <div class="presets">
+          <button class="chip" type="button" data-preset="indie">Indie App</button>
+          <button class="chip" type="button" data-preset="saas">B2B SaaS</button>
+          <button class="chip" type="button" data-preset="agent">Coding Agent</button>
+          <button class="chip" type="button" data-preset="batch">Batch Pipeline</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <label class="field">
+          <span>Daily Requests</span>
+          <input id="dailyRequests" type="number" min="1" step="100" value="5000" />
+        </label>
+        <label class="field">
+          <span>Avg Input Tokens / Req</span>
+          <input id="inputTokens" type="number" min="1" step="100" value="1800" />
+        </label>
+        <label class="field">
+          <span>Avg Output Tokens / Req</span>
+          <input id="outputTokens" type="number" min="1" step="50" value="450" />
+        </label>
+        <label class="field">
+          <span>Prompt Cache Hit Rate: <strong id="cacheRateLabel">40%</strong></span>
+          <input id="cacheRate" type="range" min="0" max="95" step="5" value="40" />
+        </label>
+        <label class="field">
+          <span>Baseline Model (for Savings)</span>
+          <select id="baselineSelect"></select>
+        </label>
+        <label class="field toggle-field">
+          <span>Apply Batch API Discount</span>
+          <span class="toggle-wrap">
+            <input id="batchToggle" type="checkbox" />
+            <span class="toggle-text">Use provider batch rate (if supported)</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="filter-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search model or provider..." />
+        <select id="providerFilter" aria-label="Filter by provider">
+          <option value="all">All Providers</option>
+        </select>
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Cost summary">
+      <article class="kpi-card">
+        <p class="kpi-label">Cheapest Model</p>
+        <p id="kpiCheapestName" class="kpi-value">—</p>
+        <p id="kpiCheapestMeta" class="kpi-meta">—</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Monthly Volume</p>
+        <p id="kpiVolume" class="kpi-value">—</p>
+        <p id="kpiVolumeMeta" class="kpi-meta">30-day billing cycle</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Baseline Monthly Cost</p>
+        <p id="kpiBaselineCost" class="kpi-value">—</p>
+        <p id="kpiBaselineMeta" class="kpi-meta">—</p>
+      </article>
+      <article class="kpi-card kpi-highlight">
+        <p class="kpi-label">Max Annual Savings</p>
+        <p id="kpiSavings" class="kpi-value">—</p>
+        <p id="kpiSavingsMeta" class="kpi-meta">Switching baseline → cheapest</p>
+      </article>
+    </section>
+
+    <section class="panel" aria-label="Model cost comparison">
+      <div class="panel-header">
+        <h2>Ranked Provider Comparison</h2>
+        <span id="priceDateNote" class="muted">Reference pricing · editable in models.json</span>
+      </div>
+      <div class="table-wrap">
+        <table id="comparisonTable">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Provider</th>
+              <th>Category</th>
+              <th class="num">In / 1M</th>
+              <th class="num">Out / 1M</th>
+              <th class="num">Cached / 1M</th>
+              <th class="num">Context</th>
+              <th class="num">Monthly</th>
+              <th class="num">Annual</th>
+              <th class="bar-col">Relative Cost</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel custom-panel" aria-label="Add custom model">
+      <div class="panel-header">
+        <h2>Add Custom / Self-Hosted Model</h2>
+        <span class="muted">Test fine-tuned, Azure, Bedrock, or local GPU cost per 1M tokens</span>
+      </div>
+      <form id="customModelForm" class="custom-grid">
+        <input id="customProvider" type="text" placeholder="Provider (e.g. Self-Hosted)" required />
+        <input id="customName" type="text" placeholder="Model name" required />
+        <input id="customIn" type="number" min="0" step="0.01" placeholder="Input $/1M" required />
+        <input id="customOut" type="number" min="0" step="0.01" placeholder="Output $/1M" required />
+        <input id="customCached" type="number" min="0" step="0.01" placeholder="Cached $/1M (optional)" />
+        <button class="btn btn-primary" type="submit">Add Model</button>
+      </form>
+    </section>
+
+    <section class="monetization-grid" aria-label="Resources and sponsor">
+      <article class="panel sponsor-card">
+        <span class="badge badge-accent">Sponsor Slot</span>
+        <h3 id="sponsorTitle">Feature Your AI API or Tool Here</h3>
+        <p id="sponsorDesc" class="muted">Reach developers comparing monthly LLM API costs before choosing a provider.</p>
+        <div class="sponsor-actions">
+          <a id="sponsorCta" class="btn btn-primary" href="#sponsor-placeholder">Sponsor this slot</a>
+          <a id="proPackCta" class="btn btn-secondary" href="#gumroad-pro-pack-placeholder">Get Pro Cost-Model Pack</a>
+        </div>
+      </article>
+      <article class="panel">
+        <h3>Recommended Infrastructure</h3>
+        <ul id="affiliateList" class="affiliate-list"></ul>
+      </article>
+    </section>
+    <section class="panel" aria-label="Frequently asked questions">
+      <div class="panel-header">
+        <h2>FAQ: Controlling LLM API Spend</h2>
+      </div>
+      <div class="controls-grid">
+        <article>
+          <h3>How are monthly LLM costs calculated?</h3>
+          <p class="muted">We split monthly input tokens into cached vs. uncached slices, add output tokens at the provider's output rate per 1M tokens, and apply batch discounts when toggled on.</p>
+        </article>
+        <article>
+          <h3>How much does prompt caching save?</h3>
+          <p class="muted">Repeated prefixes (system prompts, tool schemas, codebase context) are typically 50%–90% cheaper on cached reads—huge wins for RAG and coding agents.</p>
+        </article>
+        <article>
+          <h3>When should I use batch APIs?</h3>
+          <p class="muted">Any offline workflow that can tolerate async turnaround (enrichments, evals, nightly summaries) often gets up to 50% off token pricing.</p>
+        </article>
+        <article>
+          <h3>When does self-hosting break even?</h3>
+          <p class="muted">Add a custom model above with your estimated GPU cost per 1M tokens. Low-utilization apps are almost always cheaper on serverless budget APIs.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>Built with zero external dependencies. Prices are estimates for planning—always verify live rates on your provider's pricing page.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
