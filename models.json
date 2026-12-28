@@ -1,0 +1,153 @@
+{
+  "updated_at": "2026-12-28",
+  "note": "Reference API prices in USD per 1M tokens. Edit freely as providers adjust pricing.",
+  "monetization": {
+    "sponsor_slot": {
+      "title": "Feature Your AI API or Tool Here",
+      "description": "Reach developers comparing monthly LLM API costs before choosing a provider.",
+      "cta_label": "Sponsor this slot",
+      "cta_url": "https://github.com/Hetrickg123/ai-cost-studio/issues/new?title=Sponsor+Inquiry"
+    },
+    "pro_pack_url": "#gumroad-pro-pack-placeholder",
+    "affiliate_links": [
+      {
+        "label": "OpenRouter (compare & route models)",
+        "description": "One API key across OpenAI, Anthropic, Google, DeepSeek, and Llama.",
+        "url": "https://openrouter.ai"
+      },
+      {
+        "label": "Cloudflare Workers AI / Pages",
+        "description": "Deploy zero-ops AI micro-apps on generous free tiers.",
+        "url": "https://developers.cloudflare.com"
+      },
+      {
+        "label": "Groq Cloud (ultra-fast Llama)",
+        "description": "Sub-second inference for high-volume chat and routing workloads.",
+        "url": "https://console.groq.com"
+      }
+    ]
+  },
+  "models": [
+    {
+      "id": "gpt-4o",
+      "provider": "OpenAI",
+      "name": "GPT-4o",
+      "input_per_1m": 2.50,
+      "output_per_1m": 10.00,
+      "cached_input_per_1m": 1.25,
+      "batch_discount_pct": 50,
+      "context_k": 128,
+      "category": "Flagship"
+    },
+    {
+      "id": "gpt-4o-mini",
+      "provider": "OpenAI",
+      "name": "GPT-4o mini",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.60,
+      "cached_input_per_1m": 0.075,
+      "batch_discount_pct": 50,
+      "context_k": 128,
+      "category": "Budget"
+    },
+    {
+      "id": "o3-mini",
+      "provider": "OpenAI",
+      "name": "o3-mini",
+      "input_per_1m": 1.10,
+      "output_per_1m": 4.40,
+      "cached_input_per_1m": 0.55,
+      "batch_discount_pct": 50,
+      "context_k": 200,
+      "category": "Reasoning"
+    },
+    {
+      "id": "claude-sonnet",
+      "provider": "Anthropic",
+      "name": "Claude Sonnet",
+      "input_per_1m": 3.00,
+      "output_per_1m": 15.00,
+      "cached_input_per_1m": 0.30,
+      "batch_discount_pct": 50,
+      "context_k": 200,
+      "category": "Flagship"
+    },
+    {
+      "id": "claude-haiku",
+      "provider": "Anthropic",
+      "name": "Claude Haiku",
+      "input_per_1m": 0.80,
+      "output_per_1m": 4.00,
+      "cached_input_per_1m": 0.08,
+      "batch_discount_pct": 50,
+      "context_k": 200,
+      "category": "Budget"
+    },
+    {
+      "id": "gemini-pro",
+      "provider": "Google",
+      "name": "Gemini Pro",
+      "input_per_1m": 1.25,
+      "output_per_1m": 10.00,
+      "cached_input_per_1m": 0.31,
+      "batch_discount_pct": 50,
+      "context_k": 1000,
+      "category": "Flagship"
+    },
+    {
+      "id": "gemini-flash",
+      "provider": "Google",
+      "name": "Gemini Flash",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.60,
+      "cached_input_per_1m": 0.0375,
+      "batch_discount_pct": 50,
+      "context_k": 1000,
+      "category": "Budget"
+    },
+    {
+      "id": "deepseek-chat",
+      "provider": "DeepSeek",
+      "name": "DeepSeek Chat",
+      "input_per_1m": 0.27,
+      "output_per_1m": 1.10,
+      "cached_input_per_1m": 0.07,
+      "batch_discount_pct": 0,
+      "context_k": 64,
+      "category": "Budget"
+    },
+    {
+      "id": "deepseek-reasoner",
+      "provider": "DeepSeek",
+      "name": "DeepSeek Reasoner",
+      "input_per_1m": 0.55,
+      "output_per_1m": 2.19,
+      "cached_input_per_1m": 0.14,
+      "batch_discount_pct": 0,
+      "context_k": 64,
+      "category": "Reasoning"
+    },
+    {
+      "id": "llama-3-3-70b-groq",
+      "provider": "Groq",
+      "name": "Llama 3.3 70B",
+      "input_per_1m": 0.59,
+      "output_per_1m": 0.79,
+      "cached_input_per_1m": 0.59,
+      "batch_discount_pct": 25,
+      "context_k": 128,
+      "category": "Open Weight"
+    },
+    {
+      "id": "llama-3-3-70b-together",
+      "provider": "Together",
+      "name": "Llama 3.3 70B Turbo",
+      "input_per_1m": 0.88,
+      "output_per_1m": 0.88,
+      "cached_input_per_1m": 0.88,
+      "batch_discount_pct": 0,
+      "context_k": 128,
+      "category": "Open Weight"
+    }
+  ]
+}
